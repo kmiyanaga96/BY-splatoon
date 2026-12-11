@@ -1,4 +1,5 @@
-// ブキアイコン (公式画像) を取得して public/weapons/<ブキID>.png に、サブ・スペシャルのアイコンを public/subspe/<ID>.png に保存する。
+// ブキアイコン (公式画像) を取得して public/weapons/<ブキID>.png に、サブ・スペシャルのアイコンを public/subspe/<ID>.png に、
+// ギアのアイコンを public/gear/<ギアID>.png に保存する。
 // データ元: https://github.com/Leanny/splat3 の images/weapon_flat/ (256x256 PNG)
 //
 // 使い方: npm run update-weapon-icons          (無いものだけ取得)
@@ -14,6 +15,8 @@ const { weapons } = JSON.parse(await readFile(root('src/data/weapons.json'), 'ut
 const subspe = JSON.parse(await readFile(root('src/data/subspe.json'), 'utf8'));
 await mkdir(root('public/weapons'), { recursive: true });
 await mkdir(root('public/subspe'), { recursive: true });
+await mkdir(root('public/gear'), { recursive: true });
+const gear = JSON.parse(await readFile(root('src/data/gear.json'), 'utf8'));
 
 const base = 'https://raw.githubusercontent.com/Leanny/splat3/main/images';
 // ブキ → public/weapons/<ID>.png、サブ・スペシャル → public/subspe/<ID>.png (作戦ボードのアイコン)
@@ -24,6 +27,8 @@ const jobs = [
     file: root(`public/subspe/${x.id}.png`),
     url: `${base}/subspe/${x.kind === 'sub' ? 'Wsb' : 'Wsp'}_${x.id}00.png`,
   })),
+  // ギア → public/gear/<ID>.png (ギアルーレット。128x128)
+  ...gear.map((g) => ({ name: g.name, file: root(`public/gear/${g.id}.png`), url: `${base}/gear/${g.id}.png` })),
 ];
 
 const exists = (p) => access(p).then(() => true, () => false);
@@ -47,7 +52,7 @@ await Promise.all(
   }),
 );
 
-console.log(`${saved} icons saved to public/weapons/ and public/subspe/`);
+console.log(`${saved} icons saved to public/weapons/, public/subspe/ and public/gear/`);
 if (failed.length) {
   console.log(`取得できなかったブキ (${failed.length}):\n  ${failed.join('\n  ')}`);
   process.exitCode = 1;
