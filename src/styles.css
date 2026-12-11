@@ -3059,7 +3059,7 @@ button.template-sample:hover {
 }
 .roulette-slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
   gap: 0.75rem;
 }
 .roulette-slot {
@@ -3088,6 +3088,10 @@ button.template-sample:hover {
   display: grid;
   place-items: center;
 }
+.roulette-icon img {
+  width: 88px;
+  height: 88px;
+}
 .roulette-icon > .icon {
   font-size: 3rem;
   color: var(--md-sys-color-outline);
@@ -3106,6 +3110,28 @@ button.template-sample:hover {
 @media (max-width: 900px) {
   .roulette-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* 結果を先に (回すボタンも結果の下にある) */
+  .roulette-main {
+    order: -1;
+  }
+}
+@media (max-width: 600px) {
+  /* 10 人でも縦に長くなりすぎないよう 2 列に */
+  .roulette-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .roulette-slot {
+    padding: 0.75rem 0.375rem 0.625rem;
+  }
+  .roulette-icon,
+  .roulette-icon img {
+    width: 56px;
+    height: 56px;
+  }
+  .roulette-name {
+    font-size: 0.875rem;
   }
 }
 

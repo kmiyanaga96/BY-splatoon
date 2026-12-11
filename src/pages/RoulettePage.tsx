@@ -4,6 +4,8 @@ import { CATEGORIES, getWeapon, weaponKit, weaponName } from '../data/weapons';
 import { roulettePool, spin } from '../lib/roulette';
 
 const KEY = 'by-splatoon:roulette';
+/** 人数の上限 (観戦を含めて最大 10 人で遊ぶ) */
+const MAX_PLAYERS = 10;
 
 interface Saved {
   count: number;
@@ -16,7 +18,8 @@ interface Saved {
 function load(): Saved {
   const fallback: Saved = { count: 4, names: [], categories: [], replica: false, unique: true };
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const s: Saved = { ...fallback, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return { ...s, count: Math.min(MAX_PLAYERS, Math.max(1, Math.round(Number(s.count)) || fallback.count)) };
   } catch {
     return fallback;
   }
@@ -81,7 +84,7 @@ export function RoulettePage() {
           <label className="field">
             <span className="field-label">人数</span>
             <select className="input" value={s.count} onChange={(e) => set({ count: Number(e.target.value) })}>
-              {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
+              {Array.from({ length: MAX_PLAYERS }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n} 人
                 </option>
@@ -121,7 +124,9 @@ export function RoulettePage() {
           </div>
           <Switch label="同じブキを重ねない" checked={s.unique} onChange={(v) => set({ unique: v })} />
           <Switch label="レプリカ（ヒーロー・オーダーなど）も入れる" checked={s.replica} onChange={(v) => set({ replica: v })} />
-          <p className="muted body-s">対象 {pool.length} 種</p>
+          <p className="muted body-s">
+            対象 {pool.length} 種{s.unique && pool.length > 0 && pool.length < s.count && `（${s.count} 人より少ないので、一部のブキは重なります）`}
+          </p>
         </section>
 
         <section className="card roulette-main">
@@ -132,7 +137,7 @@ export function RoulettePage() {
               return (
                 <div key={i} className={`roulette-slot ${rolling ? 'rolling' : ''}`}>
                   <span className="roulette-player">{label(i)}</span>
-                  <span className="roulette-icon">{id ? <WeaponIcon id={id} size={88} /> : <Icon name="casino" />}</span>
+                  <span className="roulette-icon">{id ? <WeaponIcon id={id} /> : <Icon name="casino" />}</span>
                   <span className="roulette-name">{w ? w.name : '？'}</span>
                   <span className="muted body-s">{w ? weaponKit(w.id) : ' '}</span>
                   {result[i] && !rolling && <IconButton icon="restart_alt" label={`${label(i)}だけ回し直す`} onClick={() => run(i)} />}

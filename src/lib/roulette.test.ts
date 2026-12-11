@@ -13,8 +13,8 @@ describe('ブキルーレット', () => {
   it('重複なしなら同じブキが重ならない (対象が足りないときは重なりを許す)', () => {
     const pool = roulettePool({ categories: [], replica: false });
     for (let k = 0; k < 20; k++) {
-      const r = spin(8, pool, true);
-      expect(new Set(r).size).toBe(8);
+      const r = spin(10, pool, true);
+      expect(new Set(r).size).toBe(10);
     }
     const two = pool.slice(0, 2);
     expect(spin(4, two, true)).toHaveLength(4);
